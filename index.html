@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema Conduta — Rexistro de Conducta</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --surface2: #f0f2f5;
+    --surface3: #e8ebef;
+    --border: #dde1e7;
+    --accent: #1a73e8;
+    --accent2: #1e8e3e;
+    --accent3: #d93025;
+    --accent4: #7c4dff;
+    --accent5: #e37400;
+    --text: #1a1d23;
+    --text2: #5f6368;
+    --text3: #9aa0a6;
+    --red: #d93025;
+    --yellow: #b06000;
+    --green: #1e8e3e;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* LAYOUT */
+  .app { display: flex; height: 100vh; overflow: hidden; }
+
+  .sidebar {
+    width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+
+  .sidebar-logo {
+    padding: 20px 16px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-logo .title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: .5px;
+    text-transform: uppercase;
+  }
+
+  .sidebar-logo .subtitle {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 3px;
+  }
+
+  .nav-section {
+    padding: 12px 8px 6px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding-left: 16px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    border-radius: 8px;
+    margin: 2px 8px;
+    cursor: pointer;
+    color: var(--text2);
+    font-size: 13px;
+    transition: all .15s;
+  }
+
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: rgba(88,166,255,.12); color: var(--accent); }
+  .nav-item .icon { font-size: 15px; width: 18px; text-align: center; }
+
+  .badge {
+    margin-left: auto;
+    background: var(--accent);
+    color: #000;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 20px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .badge.red { background: var(--red); color: #fff; }
+  .badge.green { background: var(--green); color: #000; }
+
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--bg);
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .topbar h1 { font-size: 17px; font-weight: 600; }
+  .topbar .meta { font-size: 12px; color: var(--text3); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    border: none;
+    cursor: pointer;
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all .15s;
+  }
+
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-primary:hover { background: #79bcff; }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--surface3); }
+  .btn-danger { background: rgba(248,81,73,.15); color: var(--red); border: 1px solid rgba(248,81,73,.3); }
+  .btn-danger:hover { background: rgba(248,81,73,.25); }
+  .btn-success { background: rgba(63,185,80,.15); color: var(--green); border: 1px solid rgba(63,185,80,.3); }
+
+  /* VIEWS */
+  .view { display: none; padding: 24px; }
+  .view.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* STATS GRID */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .stat-card.blue::before { background: var(--accent); }
+  .stat-card.red::before { background: var(--red); }
+  .stat-card.green::before { background: var(--green); }
+  .stat-card.purple::before { background: var(--accent4); }
+  .stat-card.orange::before { background: var(--accent5); }
+
+  .stat-label { font-size: 11px; color: var(--text3); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .5px; }
+  .stat-value { font-size: 28px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .stat-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-grid.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+  .form-grid.cols1 { grid-template-columns: 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 12px; color: var(--text2); font-weight: 500; }
+
+  input, select, textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 12px;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+    transition: border-color .15s;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  textarea { min-height: 80px; resize: vertical; }
+
+  select option { background: var(--surface); color: var(--text); }
+
+  /* CHECKBOX GROUPS */
+  .checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cb-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    cursor: pointer;
+    transition: all .15s;
+    font-size: 13px;
+    user-select: none;
+  }
+
+  .cb-item:hover { border-color: var(--accent); }
+  .cb-item.checked { border-color: var(--accent); background: rgba(88,166,255,.12); color: var(--accent); }
+  .cb-item.checked-red { border-color: var(--red); background: rgba(248,81,73,.12); color: var(--red); }
+  .cb-item.checked-green { border-color: var(--green); background: rgba(63,185,80,.12); color: var(--green); }
+  .cb-item.checked-purple { border-color: var(--accent4); background: rgba(210,168,255,.12); color: var(--accent4); }
+  .cb-item.checked-orange { border-color: var(--accent5); background: rgba(255,166,87,.12); color: var(--accent5); }
+
+  .cb-dot {
+    width: 14px; height: 14px;
+    border-radius: 3px;
+    border: 2px solid var(--border);
+    transition: all .15s;
+    flex-shrink: 0;
+  }
+
+  .cb-item.checked .cb-dot { background: var(--accent); border-color: var(--accent); }
+  .cb-item.checked-red .cb-dot { background: var(--red); border-color: var(--red); }
+  .cb-item.checked-green .cb-dot { background: var(--green); border-color: var(--green); }
+  .cb-item.checked-purple .cb-dot { background: var(--accent4); border-color: var(--accent4); }
+  .cb-item.checked-orange .cb-dot { background: var(--accent5); border-color: var(--accent5); }
+
+  /* SECTION HEADER */
+  .section-header {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    margin: 20px 0 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* INCIDENTS TABLE */
+  .table-wrap { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--border); }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  th {
+    background: var(--surface2);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+
+  .severity {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .severity.baixa { background: rgba(63,185,80,.15); color: var(--green); }
+  .severity.media { background: rgba(210,133,0,.15); color: var(--yellow); }
+  .severity.alta { background: rgba(248,81,73,.15); color: var(--red); }
+
+  .space-tag {
+    background: var(--surface3);
+    border-radius: 5px;
+    padding: 2px 8px;
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  /* WEEKLY CHART */
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 100px;
+    padding: 0 4px;
+  }
+
+  .bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .bar {
+    width: 100%;
+    background: var(--accent);
+    border-radius: 4px 4px 0 0;
+    min-height: 4px;
+    transition: height .4s ease;
+    cursor: pointer;
+  }
+
+  .bar:hover { background: #79bcff; }
+  .bar.today { background: var(--accent5); }
+
+  .bar-label { font-size: 10px; color: var(--text3); }
+  .bar-val { font-size: 11px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+
+  /* REINFORCER CARDS */
+  .reinforcer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+  }
+
+  .reinforcer-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    transition: all .2s;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .reinforcer-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .reinforcer-card.used { border-color: var(--green); }
+
+  .reinforcer-cat {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    margin-bottom: 8px;
+    color: var(--text3);
+  }
+
+  .reinforcer-name { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .reinforcer-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+  .reinforcer-stats {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .rstat { text-align: center; flex: 1; }
+  .rstat-val { font-size: 18px; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--accent); }
+  .rstat-lbl { font-size: 10px; color: var(--text3); }
+
+  .effectiveness-bar {
+    height: 4px;
+    background: var(--surface3);
+    border-radius: 2px;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+
+  .effectiveness-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    border-radius: 2px;
+    transition: width .6s ease;
+  }
+
+  /* MODAL */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.7);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    width: 90%;
+    max-width: 700px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .modal-header h2 { font-size: 16px; font-weight: 600; }
+
+  .close-btn {
+    background: none;
+    border: none;
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+    padding: 4px;
+  }
+
+  .close-btn:hover { color: var(--text); }
+
+  /* DIVIDERS / HELPERS */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .text-sm { font-size: 12px; color: var(--text2); }
+  .text-xs { font-size: 11px; color: var(--text3); }
+  .mt4 { margin-top: 4px; }
+  .mt8 { margin-top: 8px; }
+  .mt12 { margin-top: 12px; }
+  .mt16 { margin-top: 16px; }
+  .mt20 { margin-top: 20px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 18px;
+    font-size: 13px;
+    z-index: 200;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all .3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-color: var(--green); color: var(--green); }
+  .toast.error { border-color: var(--red); color: var(--red); }
+
+  /* INTENSITY ROW */
+  .intensity-row { display: flex; gap: 8px; }
+
+  .intensity-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text2);
+    cursor: pointer;
+    font-family: 'Sora', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: center;
+    transition: all .15s;
+  }
+
+  .intensity-btn:hover { border-color: var(--text2); }
+  .intensity-btn.sel-baixa { border-color: var(--green); background: rgba(63,185,80,.12); color: var(--green); }
+  .intensity-btn.sel-media { border-color: var(--yellow); background: rgba(210,153,34,.12); color: var(--yellow); }
+  .intensity-btn.sel-alta { border-color: var(--red); background: rgba(248,81,73,.12); color: var(--red); }
+
+  /* PATTERN ALERTS */
+  .alert {
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .alert.warning { background: rgba(210,153,34,.1); border: 1px solid rgba(210,153,34,.3); color: #e3a30b; }
+  .alert.info { background: rgba(88,166,255,.1); border: 1px solid rgba(88,166,255,.3); color: var(--accent); }
+  .alert.success { background: rgba(63,185,80,.1); border: 1px solid rgba(63,185,80,.3); color: var(--green); }
+
+  .page-actions { display: flex; gap: 10px; }
+
+  /* Mobile */
+  @media (max-width: 700px) {
+    .sidebar { width: 56px; }
+    .sidebar-logo, .nav-section, .nav-item span { display: none; }
+    .nav-item { justify-content: center; padding: 12px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-grid.cols3 { grid-template-columns: 1fr 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="title">SistemaConducta</div>
+      <div class="subtitle">Rexistro Educativo</div>
+    </div>
+
+    <div class="nav-section">Principal</div>
+    <div class="nav-item active" onclick="showView('dashboard')">
+      <span class="icon">📊</span><span>Dashboard</span>
+    </div>
+    <div class="nav-item" onclick="showView('novo-parte')">
+      <span class="icon">➕</span><span>Novo Parte</span>
+    </div>
+    <div class="nav-item" onclick="showView('historial')">
+      <span class="icon">📋</span><span>Historial</span>
+      <span class="badge" id="badge-historial">0</span>
+    </div>
+
+    <div class="nav-section">Análise</div>
+    <div class="nav-item" onclick="showView('semanal')">
+      <span class="icon">📅</span><span>Resumo Semanal</span>
+    </div>
+    <div class="nav-item" onclick="showView('patrons')">
+      <span class="icon">🔍</span><span>Patróns</span>
+    </div>
+
+    <div class="nav-section">Ferramentas</div>
+    <div class="nav-item" onclick="showView('reforzadores')">
+      <span class="icon">🌟</span><span>Reforzadores</span>
+    </div>
+    <div class="nav-item" onclick="showView('axustes')">
+      <span class="icon">⚙️</span><span>Axustes</span>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div>
+        <h1 id="topbar-title">Dashboard</h1>
+        <div class="meta" id="topbar-meta">Visión xeral do programa de conducta</div>
+      </div>
+      <div class="page-actions" id="topbar-actions">
+        <button class="btn btn-primary" onclick="showView('novo-parte')">➕ Novo Parte</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="stats-grid" id="stats-grid"></div>
+
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px">
+        <div class="card">
+          <div class="card-title">📊 Episodios esta semana</div>
+          <div class="bar-chart" id="weekly-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🎯 Top reforzadores</div>
+          <div id="top-reinforcers"></div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+        <div class="card">
+          <div class="card-title">🔴 Últimos episodios</div>
+          <div id="recent-incidents"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">⚡ Alertas de patrón</div>
+          <div id="pattern-alerts"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOVO PARTE -->
+    <div class="view" id="view-novo-parte">
+      <div class="card">
+        <div class="section-header">📋 §1 — Datos Xerais</div>
+        <div class="form-grid cols3">
+          <div class="field">
+            <label>Data</label>
+            <input type="date" id="p-date">
+          </div>
+          <div class="field">
+            <label>Hora</label>
+            <input type="time" id="p-time">
+          </div>
+          <div class="field">
+            <label>Rexistrado por</label>
+            <select id="p-who">
+              <option value="">Seleccionar...</option>
+              <option>Titor/a</option>
+              <option>Especialista PT</option>
+              <option>Especialista AL</option>
+              <option>Monitor/a</option>
+              <option>Outro</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-header mt20">🏫 §2 — Contexto</div>
+        <div class="field mt8">
+          <label>Espazo</label>
+          <div class="checkbox-group" id="cg-space">
+            <div class="cb-item" data-val="Aula"><div class="cb-dot"></div>Aula</div>
+            <div class="cb-item" data-val="Patio"><div class="cb-dot"></div>Patio</div>
+            <div class="cb-item" data-val="Corredor"><div class="cb-dot"></div>Corredor</div>
+            <div class="cb-item" data-val="Comedor"><div class="cb-dot"></div>Comedor</div>
+            <div class="cb-item" data-val="Baño"><div class="cb-dot"></div>Baño</div>
+            <div class="cb-item" data-val="Transición"><div class="cb-dot"></div>Transición</div>
+          </div>
+        </div>
+        <div class="form-grid mt12">
+          <div class="field">
+            <label>Actividade</label>
+            <div class="checkbox-group" id="cg-activity">
+              <div class="cb-item" data-val="Traballo estruturado"><div class="cb-dot"></div>Traballo estruturado</div>
+              <div class="cb-item" data-val="Xogo libre"><div class="cb-dot"></div>Xogo libre</div>
+              <div class="cb-item" data-val="Psicomotricidade/Patio"><div class="cb-dot"></div>Psicomotricidade/Patio</div>
+              <div class="cb-item" data-val="Rutinas"><div class="cb-dot"></div>Rutinas</div>
+              <div class="cb-item" data-val="Tablet/Comunicador"><div class="cb-dot"></div>Tablet/Comunicador</div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Nivel de apoio</label>
+            <div class="checkbox-group" id="cg-support">
+              <div class="cb-item" data-val="Un a un"><div class="cb-dot"></div>Un a un</div>
+              <div class="cb-item" data-val="Pequeno grupo"><div class="cb-dot"></div>Pequeno grupo</div>
+              <div class="cb-item" data-val="Grupo-clase"><div class="cb-dot"></div>Grupo-clase</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-header mt20">⚡ §3 — Disparador (xusto antes)</div>
+        <div class="checkbox-group" id="cg-trigger">
+          <div class="cb-item" data-val="Cambio de actividade"><div class="cb-dot"></div>Cambio de actividade</div>
+          <div class="cb-item" data-val="Retirada de tablet"><div class="cb-dot"></div>Retirada de tablet</div>
+          <div class="cb-item" data-val="Espera de quenda"><div class="cb-dot"></div>Espera de quenda</div>
+          <div class="cb-item" data-val="Negación/Non se pode"><div class="cb-dot"></div>Negación/Non se pode</div>
+          <div class="cb-item" data-val="Sen causa clara"><div class="cb-dot"></div>Sen causa clara</div>
+          <div class="cb-item" data-val="Proposta non interesa"><div class="cb-dot"></div>Proposta non interesa</div>
+          <div class="cb-item" data-val="Transición"><div class="cb-dot"></div>Transición</div>
+        </div>
+
+        <div class="section-header mt20">🚨 §4 — Condutas observadas</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Cara ao alumnado</label>
+            <div class="checkbox-group" id="cg-beh-pupils">
+              <div class="cb-item checked-red" data-val="Patada (alumnado)"><div class="cb-dot"></div>Patada</div>
+              <div class="cb-item checked-red" data-val="Belisco (alumnado)"><div class="cb-dot"></div>Belisco</div>
+              <div class="cb-item checked-red" data-val="Tirón pelo (alumnado)"><div class="cb-dot"></div>Tirón pelo</div>
+              <div class="cb-item checked-red" data-val="Empurrón (alumnado)"><div class="cb-dot"></div>Empurrón</div>
+              <div class="cb-item checked-red" data-val="Araño (alumnado)"><div class="cb-dot"></div>Araño</div>
+              <div class="cb-item checked-red" data-val="Mordedura (alumnado)"><div class="cb-dot"></div>Mordedura</div>
+              <div class="cb-item checked-red" data-val="Lanzamento obxectos (alumnado)"><div class="cb-dot"></div>Lanzamento obx.</div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Cara a adultos</label>
+            <div class="checkbox-group" id="cg-beh-adults">
+              <div class="cb-item checked-red" data-val="Patada (adulto)"><div class="cb-dot"></div>Patada</div>
+              <div class="cb-item checked-red" data-val="Belisco (adulto)"><div class="cb-dot"></div>Belisco</div>
+              <div class="cb-item checked-red" data-val="Tirón pelo (adulto)"><div class="cb-dot"></div>Tirón pelo</div>
+              <div class="cb-item checked-red" data-val="Empurrón (adulto)"><div class="cb-dot"></div>Empurrón</div>
+              <div class="cb-item checked-red" data-val="Mordedura (adulto)"><div class="cb-dot"></div>Mordedura</div>
+              <div class="cb-item checked-red" data-val="Lanzamento obxectos (adulto)"><div class="cb-dot"></div>Lanzamento obx.</div>
+            </div>
+          </div>
+        </div>
+        <div class="field mt12">
+          <label>Cara a si mesmo / Risco</label>
+          <div class="checkbox-group" id="cg-beh-self">
+            <div class="cb-item checked-red" data-val="Bótase ao chan"><div class="cb-dot"></div>Bótase ao chan</div>
+            <div class="cb-item checked-red" data-val="Obxectos perigosos"><div class="cb-dot"></div>Obxectos perigosos</div>
+            <div class="cb-item checked-red" data-val="Fuxida/Escapada"><div class="cb-dot"></div>Fuxida/Escapada</div>
+            <div class="cb-item checked-red" data-val="Autolesión"><div class="cb-dot"></div>Autolesión</div>
+          </div>
+        </div>
+
+        <div class="section-header mt20">📏 §5 — Intensidade e Duración</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Intensidade</label>
+            <div class="intensity-row">
+              <button class="intensity-btn" onclick="setIntensity('Baixa',this)">🟢 Baixa</button>
+              <button class="intensity-btn" onclick="setIntensity('Media',this)">🟡 Media</button>
+              <button class="intensity-btn" onclick="setIntensity('Alta',this)">🔴 Alta</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Duración</label>
+            <div class="checkbox-group" id="cg-duration">
+              <div class="cb-item" data-val="<1 min"><div class="cb-dot"></div>&lt;1 minuto</div>
+              <div class="cb-item" data-val="1-5 min"><div class="cb-dot"></div>1–5 minutos</div>
+              <div class="cb-item" data-val=">5 min"><div class="cb-dot"></div>&gt;5 minutos</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-header mt20">💬 §6 — Comunicación e expresión</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Mostra emocional</label>
+            <div class="checkbox-group" id="cg-emotion">
+              <div class="cb-item checked-purple" data-val="Risa"><div class="cb-dot"></div>Risa</div>
+              <div class="cb-item checked-purple" data-val="Enfado intenso"><div class="cb-dot"></div>Enfado intenso</div>
+              <div class="cb-item checked-purple" data-val="Choro"><div class="cb-dot"></div>Choro</div>
+              <div class="cb-item checked-purple" data-val="Indiferencia"><div class="cb-dot"></div>Indiferencia</div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Verbalizacións / ecolalias (opcional)</label>
+            <input type="text" id="p-echolalia" placeholder="Frases que apareceron...">
+          </div>
+        </div>
+
+        <div class="section-header mt20">🧑‍🏫 §7 — Resposta do adulto</div>
+        <div class="checkbox-group" id="cg-response">
+          <div class="cb-item checked-orange" data-val="Retirada de estímulo"><div class="cb-dot"></div>Retirada de estímulo</div>
+          <div class="cb-item checked-orange" data-val="Acompañamento físico"><div class="cb-dot"></div>Acompañamento físico</div>
+          <div class="cb-item checked-orange" data-val="Anticipación visual/pictogramas"><div class="cb-dot"></div>Anticipación visual</div>
+          <div class="cb-item checked-orange" data-val="Comunicador AstericsGrid"><div class="cb-dot"></div>Comunicador</div>
+          <div class="cb-item checked-orange" data-val="Espazo de calma"><div class="cb-dot"></div>Espazo de calma</div>
+          <div class="cb-item checked-orange" data-val="Comunicación familia"><div class="cb-dot"></div>Comunicación familia</div>
+        </div>
+
+        <div class="section-header mt20">📉 §8 — Resultado inmediato</div>
+        <div class="checkbox-group" id="cg-result">
+          <div class="cb-item checked-green" data-val="Cesou en <1 min"><div class="cb-dot"></div>Cesou en &lt;1 min</div>
+          <div class="cb-item checked-green" data-val="Menor intensidade"><div class="cb-dot"></div>Menor intensidade</div>
+          <div class="cb-item" data-val="Aumentou/xeneralizou"><div class="cb-dot"></div>Aumentou/xeneralizou</div>
+          <div class="cb-item" data-val="Precisou apoio extra"><div class="cb-dot"></div>Precisou apoio extra</div>
+        </div>
+
+        <div class="section-header mt20">🌟 §9 — Reforzador ao calmarse</div>
+        <div class="checkbox-group" id="cg-reinforcer">
+          <div class="cb-item checked-green" data-val="Música con auriculares"><div class="cb-dot"></div>🎵 Música</div>
+          <div class="cb-item checked-green" data-val="Plastilina"><div class="cb-dot"></div>🎨 Plastilina</div>
+          <div class="cb-item checked-green" data-val="Pelotas antiestrés"><div class="cb-dot"></div>⚽ Pelota antiestrés</div>
+          <div class="cb-item checked-green" data-val="Luces de cores"><div class="cb-dot"></div>💡 Luces cores</div>
+          <div class="cb-item checked-green" data-val="Saír a camiñar"><div class="cb-dot"></div>🚶 Camiñar</div>
+          <div class="cb-item checked-green" data-val="Saltar colchoneta"><div class="cb-dot"></div>🛏 Colchoneta</div>
+          <div class="cb-item checked-green" data-val="Ser recadeiro"><div class="cb-dot"></div>📬 Recadeiro</div>
+          <div class="cb-item checked-green" data-val="Chocar os cinco"><div class="cb-dot"></div>🖐 Chocar cinco</div>
+          <div class="cb-item checked-green" data-val="Elogio verbal"><div class="cb-dot"></div>💬 Elogio verbal</div>
+          <div class="cb-item checked-green" data-val="Xogar co profe"><div class="cb-dot"></div>🌟 Xogar co profe</div>
+          <div class="cb-item checked-green" data-val="Vídeo curto"><div class="cb-dot"></div>📱 Vídeo curto</div>
+          <div class="cb-item checked-green" data-val="App debuxo/AstericsGrid"><div class="cb-dot"></div>🖌 App/AstericsGrid</div>
+          <div class="cb-item checked-green" data-val="Elixir xogo"><div class="cb-dot"></div>🎮 Elixir xogo</div>
+          <div class="cb-item checked-green" data-val="Axudante aula"><div class="cb-dot"></div>🤝 Axudante</div>
+          <div class="cb-item" data-val="Ningún"><div class="cb-dot"></div>Ningún</div>
+        </div>
+
+        <div class="section-header mt20">📝 §10 — Observacións</div>
+        <div class="field">
+          <textarea id="p-notes" placeholder="Contexto adicional: cambio de rutina, durmiu mal, estado familiar, algo especial..."></textarea>
+        </div>
+
+        <div class="row mt20" style="justify-content:flex-end;gap:10px">
+          <button class="btn btn-secondary" onclick="resetForm()">🗑 Limpar</button>
+          <button class="btn btn-primary" onclick="saveParte()">💾 Gardar Parte</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORIAL -->
+    <div class="view" id="view-historial">
+      <div class="row" style="margin-bottom:16px;gap:10px">
+        <input type="text" id="search-historial" placeholder="Buscar..." style="max-width:240px" oninput="renderHistorial()">
+        <select id="filter-severity" onchange="renderHistorial()" style="max-width:160px">
+          <option value="">Toda intensidade</option>
+          <option value="Baixa">🟢 Baixa</option>
+          <option value="Media">🟡 Media</option>
+          <option value="Alta">🔴 Alta</option>
+        </select>
+        <select id="filter-space" onchange="renderHistorial()" style="max-width:160px">
+          <option value="">Todo espazo</option>
+          <option>Aula</option>
+          <option>Patio</option>
+          <option>Corredor</option>
+          <option>Comedor</option>
+          <option>Baño</option>
+          <option>Transición</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data/Hora</th>
+              <th>Espazo</th>
+              <th>Disparador</th>
+              <th>Condutas</th>
+              <th>Intensidade</th>
+              <th>Reforzador</th>
+              <th>Resultado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="historial-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SEMANAL -->
+    <div class="view" id="view-semanal">
+      <div class="row" style="margin-bottom:16px">
+        <div class="field" style="flex:0 0 auto">
+          <label>Seleccionar semana</label>
+          <input type="week" id="week-selector" onchange="renderSemanal()">
+        </div>
+      </div>
+      <div id="semanal-content"></div>
+    </div>
+
+    <!-- PATRÓNS -->
+    <div class="view" id="view-patrons">
+      <div id="patrons-content"></div>
+    </div>
+
+    <!-- REFORZADORES -->
+    <div class="view" id="view-reforzadores">
+      <div id="reinforcer-content"></div>
+    </div>
+
+    <!-- AXUSTES -->
+    <div class="view" id="view-axustes">
+      <div class="card">
+        <div class="card-title">👤 Datos do alumno</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Nome (iniciais ou pseudónimo)</label>
+            <input type="text" id="cfg-name" placeholder="Ex: A.M.G.">
+          </div>
+          <div class="field">
+            <label>Curso</label>
+            <input type="text" id="cfg-grade" placeholder="Ex: 2º Primaria">
+          </div>
+          <div class="field">
+            <label>Centro educativo</label>
+            <input type="text" id="cfg-center" placeholder="Nome do centro">
+          </div>
+          <div class="field">
+            <label>Titor/a principal</label>
+            <input type="text" id="cfg-tutor" placeholder="Nome do titor/a">
+          </div>
+        </div>
+        <button class="btn btn-primary mt16" onclick="saveConfig()">💾 Gardar configuración</button>
+      </div>
+      <div class="card">
+        <div class="card-title">📤 Exportar datos</div>
+        <div class="row">
+          <button class="btn btn-secondary" onclick="exportJSON()">⬇ Exportar JSON</button>
+          <button class="btn btn-secondary" onclick="exportCSV()">⬇ Exportar CSV</button>
+        </div>
+        <div class="text-xs mt8">Os datos gárdanse localmente no teu navegador. Exporta regularmente como copia de seguridade.</div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--red)">⚠️ Zona de perigo</div>
+        <button class="btn btn-danger" onclick="clearAllData()">🗑 Borrar todos os datos</button>
+        <div class="text-xs mt8">Esta acción non se pode desfacer.</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-backdrop" id="detail-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>📋 Detalle do Parte</h2>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+let incidents = JSON.parse(localStorage.getItem('sc_incidents') || '[]');
+let config = JSON.parse(localStorage.getItem('sc_config') || '{"name":"","grade":"","center":"","tutor":""}');
+let selectedIntensity = '';
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function save() {
+  localStorage.setItem('sc_incidents', JSON.stringify(incidents));
+}
+
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = (type==='success'?'✓ ':type==='error'?'✗ ':'ℹ ') + msg;
+  t.className = `toast show ${type}`;
+  setTimeout(()=>{ t.className='toast'; }, 2500);
+}
+
+function getChecked(groupId) {
+  return [...document.querySelectorAll(`#${groupId} .cb-item`)]
+    .filter(el => el.classList.contains('checked') || el.classList.contains('checked-red')
+      || el.classList.contains('checked-green') || el.classList.contains('checked-purple')
+      || el.classList.contains('checked-orange'))
+    .map(el => el.dataset.val);
+}
+
+function getCheckedSingle(groupId) {
+  const el = document.querySelector(`#${groupId} .cb-item.checked, #${groupId} .cb-item.checked-green,
+    #${groupId} .cb-item.checked-red, #${groupId} .cb-item.checked-purple, #${groupId} .cb-item.checked-orange`);
+  return el ? el.dataset.val : '';
+}
+
+function formatDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleDateString('gl-ES', {day:'2-digit',month:'2-digit',year:'numeric'});
+}
+
+function formatTime(t) { return t || '—'; }
+
+function getWeekKey(iso) {
+  const d = new Date(iso);
+  const jan4 = new Date(d.getFullYear(), 0, 4);
+  const startOfWeek = new Date(jan4.setDate(jan4.getDate() - (jan4.getDay()||7) + 1));
+  const diff = Math.floor((d - startOfWeek) / 86400000);
+  const week = Math.ceil((diff + 1) / 7);
+  return `${d.getFullYear()}-W${String(week).padStart(2,'0')}`;
+}
+
+function todayISO() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function currentWeekISO() {
+  const d = new Date();
+  const jan4 = new Date(d.getFullYear(), 0, 4);
+  const startOfWeek = new Date(d.getTime());
+  const dow = d.getDay() || 7;
+  startOfWeek.setDate(d.getDate() - dow + 1);
+  const diff = Math.floor((startOfWeek - new Date(d.getFullYear(), 0, 1)) / 86400000);
+  const week = Math.ceil((diff + 4) / 7);
+  return `${d.getFullYear()}-W${String(week).padStart(2,'0')}`;
+}
+
+// ── VIEWS ──────────────────────────────────────────────────────────────────────
+const viewMeta = {
+  'dashboard':    ['Dashboard', 'Visión xeral do programa de conducta'],
+  'novo-parte':   ['Novo Parte', 'Rexistrar un novo episodio de conducta'],
+  'historial':    ['Historial de Partes', 'Todos os episodios rexistrados'],
+  'semanal':      ['Resumo Semanal', 'Análise e datos desta semana'],
+  'patrons':      ['Análise de Patróns', 'Patróns de conducta detectados'],
+  'reforzadores': ['Reforzadores', 'Efectividade dos reforzadores positivos'],
+  'axustes':      ['Axustes', 'Configuración do sistema'],
+};
+
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes(`'${id}'`)) n.classList.add('active');
+  });
+  const [title, meta] = viewMeta[id] || [id, ''];
+  document.getElementById('topbar-title').textContent = title;
+  document.getElementById('topbar-meta').textContent = meta;
+
+  if (id === 'dashboard') renderDashboard();
+  if (id === 'historial') renderHistorial();
+  if (id === 'semanal') {
+    const ws = document.getElementById('week-selector');
+    if (!ws.value) ws.value = currentWeekISO();
+    renderSemanal();
+  }
+  if (id === 'patrons') renderPatrons();
+  if (id === 'reforzadores') renderReforzadores();
+  if (id === 'axustes') loadConfig();
+}
+
+// ── CHECKBOX GROUPS ───────────────────────────────────────────────────────────
+document.querySelectorAll('.checkbox-group').forEach(group => {
+  const single = group.id === 'cg-space' || group.id === 'cg-duration';
+  group.querySelectorAll('.cb-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const colorClass = [...item.classList].find(c => c.startsWith('checked-')) || 'checked';
+      const isChecked = item.classList.contains('checked') || item.classList.contains(colorClass);
+      if (single) group.querySelectorAll('.cb-item').forEach(i => i.className = i.className.replace(/ checked(-\w+)?/,''));
+      item.classList.toggle(colorClass, !isChecked);
+      if (colorClass === 'checked') item.classList.toggle('checked', !isChecked);
+    });
+  });
+});
+
+function setIntensity(val, btn) {
+  selectedIntensity = val;
+  document.querySelectorAll('.intensity-btn').forEach(b => b.className = 'intensity-btn');
+  btn.classList.add(`sel-${val.toLowerCase()}`);
+}
+
+// ── FORM ──────────────────────────────────────────────────────────────────────
+function initForm() {
+  document.getElementById('p-date').value = todayISO();
+  const now = new Date();
+  document.getElementById('p-time').value = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+}
+
+function resetForm() {
+  document.getElementById('p-date').value = todayISO();
+  document.getElementById('p-time').value = '';
+  document.getElementById('p-who').value = '';
+  document.getElementById('p-echolalia').value = '';
+  document.getElementById('p-notes').value = '';
+  selectedIntensity = '';
+  document.querySelectorAll('.intensity-btn').forEach(b => b.className = 'intensity-btn');
+  document.querySelectorAll('.cb-item').forEach(item => {
+    const colorClass = [...item.classList].find(c => c.startsWith('checked-'));
+    if (colorClass) item.classList.remove(colorClass);
+    item.classList.remove('checked');
+  });
+}
+
+function saveParte() {
+  const date = document.getElementById('p-date').value;
+  const time = document.getElementById('p-time').value;
+  const who = document.getElementById('p-who').value;
+
+  if (!date || !who) { toast('Por favor, completa a data e quen rexistra.', 'error'); return; }
+
+  const behaviors = [
+    ...getChecked('cg-beh-pupils'),
+    ...getChecked('cg-beh-adults'),
+    ...getChecked('cg-beh-self'),
+  ];
+
+  if (behaviors.length === 0) { toast('Selecciona polo menos unha conducta observada.', 'error'); return; }
+
+  const parte = {
+    id: Date.now(),
+    date, time, who,
+    space: getChecked('cg-space'),
+    activity: getChecked('cg-activity'),
+    support: getChecked('cg-support'),
+    triggers: getChecked('cg-trigger'),
+    behaviors,
+    intensity: selectedIntensity,
+    duration: getChecked('cg-duration'),
+    emotion: getChecked('cg-emotion'),
+    echolalia: document.getElementById('p-echolalia').value,
+    response: getChecked('cg-response'),
+    result: getChecked('cg-result'),
+    reinforcer: getChecked('cg-reinforcer'),
+    notes: document.getElementById('p-notes').value,
+  };
+
+  incidents.unshift(parte);
+  save();
+  updateBadges();
+  toast('Parte gardado correctamente ✓');
+  resetForm();
+  showView('dashboard');
+}
+
+// ── BADGES ───────────────────────────────────────────────────────────────────
+function updateBadges() {
+  document.getElementById('badge-historial').textContent = incidents.length;
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function renderDashboard() {
+  const today = todayISO();
+  const todayInc = incidents.filter(i => i.date === today);
+  const thisWeek = incidents.filter(i => getWeekKey(i.date) === getWeekKey(today));
+  const highInc = incidents.filter(i => i.intensity === 'Alta');
+
+  // Stats
+  const sg = document.getElementById('stats-grid');
+  sg.innerHTML = `
+    <div class="stat-card blue">
+      <div class="stat-label">Total episodios</div>
+      <div class="stat-value">${incidents.length}</div>
+      <div class="stat-sub">Todos os rexistros</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Hoxe</div>
+      <div class="stat-value">${todayInc.length}</div>
+      <div class="stat-sub">${new Date().toLocaleDateString('gl-ES',{weekday:'long'})}</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-label">Esta semana</div>
+      <div class="stat-value">${thisWeek.length}</div>
+      <div class="stat-sub">Episodios</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-label">Alta intensidade</div>
+      <div class="stat-value">${highInc.length}</div>
+      <div class="stat-sub">Total</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Con reforzador</div>
+      <div class="stat-value">${incidents.filter(i=>i.reinforcer.length>0&&!i.reinforcer.includes('Ningún')).length}</div>
+      <div class="stat-sub">Episodios</div>
+    </div>
+  `;
+
+  // Weekly chart
+  const days = ['Lun','Mar','Mér','Xov','Ven','Sáb','Dom'];
+  const now = new Date();
+  const dow = now.getDay() === 0 ? 6 : now.getDay() - 1;
+  const weekStart = new Date(now); weekStart.setDate(now.getDate() - dow);
+
+  const counts = Array(7).fill(0);
+  const todayDow = dow;
+  thisWeek.forEach(i => {
+    const d = new Date(i.date);
+    const dw = d.getDay() === 0 ? 6 : d.getDay() - 1;
+    counts[dw]++;
+  });
+
+  const maxC = Math.max(...counts, 1);
+  const chart = document.getElementById('weekly-chart');
+  chart.innerHTML = counts.map((c,i) => `
+    <div class="bar-col">
+      <div class="bar-val">${c || ''}</div>
+      <div class="bar ${i===todayDow?'today':''}" style="height:${Math.round((c/maxC)*70)+4}px" title="${days[i]}: ${c} episodios"></div>
+      <div class="bar-label">${days[i]}</div>
+    </div>
+  `).join('');
+
+  // Top reinforcers
+  const rCounts = {};
+  incidents.forEach(i => i.reinforcer.forEach(r => { if(r!=='Ningún') rCounts[r]=(rCounts[r]||0)+1; }));
+  const top = Object.entries(rCounts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const topMax = top[0]?.[1] || 1;
+  document.getElementById('top-reinforcers').innerHTML = top.length ? top.map(([r,n])=>`
+    <div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:12px;color:var(--text2)">${r}</span>
+        <span style="font-size:12px;font-weight:600;color:var(--accent);font-family:'JetBrains Mono',monospace">${n}</span>
+      </div>
+      <div class="effectiveness-bar"><div class="effectiveness-fill" style="width:${Math.round(n/topMax*100)}%"></div></div>
+    </div>
+  `).join('') : '<div class="text-xs">Aínda sen datos</div>';
+
+  // Recent incidents
+  const recent = incidents.slice(0,5);
+  document.getElementById('recent-incidents').innerHTML = recent.length ? recent.map(i=>`
+    <div style="padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="showDetail(${i.id})">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:12px;font-weight:600">${formatDate(i.date)} ${i.time}</span>
+        <span class="severity ${(i.intensity||'').toLowerCase()}">${i.intensity||'—'}</span>
+      </div>
+      <div style="font-size:11px;color:var(--text2);margin-top:3px">${i.behaviors.slice(0,2).join(', ')}${i.behaviors.length>2?'…':''}</div>
+    </div>
+  `).join('') : '<div class="text-xs">Aínda sen episodios rexistrados</div>';
+
+  // Pattern alerts
+  renderPatternAlerts(document.getElementById('pattern-alerts'));
+}
+
+function renderPatternAlerts(container) {
+  const alerts = [];
+  const now = new Date();
+  const dow = now.getDay()===0?6:now.getDay()-1;
+  const weekStart = new Date(now); weekStart.setDate(now.getDate()-dow);
+  const thisWeek = incidents.filter(i => new Date(i.date) >= weekStart);
+
+  // Check patio > 50%
+  const patioCount = thisWeek.filter(i=>i.space.includes('Patio')).length;
+  if (thisWeek.length > 2 && patioCount/thisWeek.length > 0.5) {
+    alerts.push({type:'warning', msg:'⚽ Máis do 50% dos episodios son no patio — considerar máis estructura ou apoio extra.'});
+  }
+
+  // Check tablet trigger
+  const tabletTrigger = thisWeek.filter(i=>i.triggers.includes('Retirada de tablet')).length;
+  if (tabletTrigger >= 2) {
+    alerts.push({type:'warning', msg:`📱 ${tabletTrigger} episodios por "Retirada de tablet" — anticipar transición gradual.`});
+  }
+
+  // Check Monday spike
+  const monIncidents = incidents.filter(i => new Date(i.date).getDay()===1).length;
+  const perDay = incidents.length / 5;
+  if (monIncidents > perDay*1.5 && incidents.length > 5) {
+    alerts.push({type:'info', msg:'📅 Máis episodios os luns — posible impacto do fin de semana. Coordinar co fogar.'});
+  }
+
+  // Good week
+  if (thisWeek.length === 0 && incidents.length > 0) {
+    alerts.push({type:'success', msg:'🎉 Ningún episodio rexistrado esta semana. ¡Excelente!'});
+  }
+
+  if (alerts.length === 0 && incidents.length > 0) {
+    alerts.push({type:'info', msg:'ℹ Continúa rexistrando para detectar patróns automáticos.'});
+  }
+
+  container.innerHTML = alerts.length ? alerts.map(a=>`
+    <div class="alert ${a.type}">${a.msg}</div>
+  `).join('') : '<div class="text-xs">Sen alertas por agora</div>';
+}
+
+// ── HISTORIAL ─────────────────────────────────────────────────────────────────
+function renderHistorial() {
+  const q = document.getElementById('search-historial').value.toLowerCase();
+  const sev = document.getElementById('filter-severity').value;
+  const spc = document.getElementById('filter-space').value;
+
+  let data = incidents.filter(i => {
+    const txt = JSON.stringify(i).toLowerCase();
+    const matchQ = !q || txt.includes(q);
+    const matchS = !sev || i.intensity === sev;
+    const matchP = !spc || i.space.includes(spc);
+    return matchQ && matchS && matchP;
+  });
+
+  const tbody = document.getElementById('historial-tbody');
+  tbody.innerHTML = data.length ? data.map(i=>`
+    <tr>
+      <td style="white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:12px">${formatDate(i.date)}<br><span style="color:var(--text3)">${i.time}</span></td>
+      <td>${i.space.map(s=>`<span class="space-tag">${s}</span>`).join(' ')}</td>
+      <td style="font-size:12px;color:var(--text2)">${i.triggers.slice(0,2).join(', ')||'—'}</td>
+      <td style="font-size:12px">${i.behaviors.slice(0,3).join(', ')}${i.behaviors.length>3?'…':''}</td>
+      <td><span class="severity ${(i.intensity||'descoñecida').toLowerCase()}">${i.intensity||'—'}</span></td>
+      <td style="font-size:12px;color:var(--text2)">${i.reinforcer.filter(r=>r!=='Ningún').slice(0,2).join(', ')||'Ningún'}</td>
+      <td style="font-size:12px;color:var(--text2)">${i.result.slice(0,1).join(', ')||'—'}</td>
+      <td>
+        <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px" onclick="showDetail(${i.id})">Ver</button>
+        <button class="btn btn-danger" style="padding:4px 10px;font-size:11px;margin-left:4px" onclick="deleteIncident(${i.id})">✕</button>
+      </td>
+    </tr>
+  `).join('') : `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text3)">Sen resultados</td></tr>`;
+}
+
+function deleteIncident(id) {
+  if (!confirm('Borrar este parte?')) return;
+  incidents = incidents.filter(i => i.id !== id);
+  save();
+  updateBadges();
+  renderHistorial();
+  toast('Parte eliminado');
+}
+
+// ── DETAIL MODAL ──────────────────────────────────────────────────────────────
+function showDetail(id) {
+  const i = incidents.find(x => x.id === id);
+  if (!i) return;
+
+  const row = (label, val) => val && val.length ? `<div style="margin-bottom:10px">
+    <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">${label}</div>
+    <div style="font-size:13px">${Array.isArray(val)?val.join(', '):val}</div>
+  </div>` : '';
+
+  document.getElementById('modal-content').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      ${row('Data', formatDate(i.date))}
+      ${row('Hora', i.time)}
+      ${row('Rexistrado por', i.who)}
+      ${row('Intensidade', `<span class="severity ${(i.intensity||'').toLowerCase()}">${i.intensity||'—'}</span>`)}
+      ${row('Espazo', i.space)}
+      ${row('Actividade', i.activity)}
+      ${row('Nivel apoio', i.support)}
+      ${row('Duración', i.duration)}
+    </div>
+    <hr class="divider">
+    ${row('Disparadores', i.triggers)}
+    ${row('Condutas observadas', i.behaviors)}
+    ${row('Expresión emocional', i.emotion)}
+    ${i.echolalia ? row('Verbalizacións', i.echolalia) : ''}
+    <hr class="divider">
+    ${row('Resposta do adulto', i.response)}
+    ${row('Resultado', i.result)}
+    ${row('Reforzador utilizado', i.reinforcer)}
+    ${i.notes ? row('Observacións', i.notes) : ''}
+  `;
+  document.getElementById('detail-modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('detail-modal').classList.remove('open'); }
+
+// ── SEMANAL ───────────────────────────────────────────────────────────────────
+function renderSemanal() {
+  const wv = document.getElementById('week-selector').value || currentWeekISO();
+  const weekInc = incidents.filter(i => getWeekKey(i.date) === wv);
+
+  const days = ['Luns','Martes','Mércores','Xoves','Venres'];
+  const dayCounts = days.map((d,idx) => ({
+    label: d,
+    count: weekInc.filter(i => {
+      const dw = new Date(i.date).getDay();
+      return [1,2,3,4,5][idx] === dw;
+    }).length
+  }));
+
+  const spaceCounts = {};
+  const behavCounts = {};
+  const triggerCounts = {};
+  const reinforcerCounts = {};
+
+  weekInc.forEach(i => {
+    i.space.forEach(s => spaceCounts[s]=(spaceCounts[s]||0)+1);
+    i.behaviors.forEach(b => behavCounts[b]=(behavCounts[b]||0)+1);
+    i.triggers.forEach(t => triggerCounts[t]=(triggerCounts[t]||0)+1);
+    i.reinforcer.forEach(r => { if(r!=='Ningún') reinforcerCounts[r]=(reinforcerCounts[r]||0)+1; });
+  });
+
+  const tableRows = (obj) => Object.entries(obj).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`
+    <tr><td>${k}</td><td style="font-family:'JetBrains Mono',monospace;color:var(--accent)">${v}</td></tr>
+  `).join('') || '<tr><td colspan="2" style="color:var(--text3)">Sen datos</td></tr>';
+
+  document.getElementById('semanal-content').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-title">📅 Episodios por día</div>
+        <table><thead><tr><th>Día</th><th>Episodios</th></tr></thead><tbody>
+          ${dayCounts.map(d=>`<tr><td>${d.label}</td><td style="font-family:'JetBrains Mono',monospace;color:var(--accent)">${d.count}</td></tr>`).join('')}
+          <tr style="font-weight:600"><td>TOTAL</td><td style="color:var(--accent5);font-family:'JetBrains Mono',monospace">${weekInc.length}</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card">
+        <div class="card-title">🏫 Espazos con máis episodios</div>
+        <table><thead><tr><th>Espazo</th><th>Nº</th></tr></thead><tbody>${tableRows(spaceCounts)}</tbody></table>
+      </div>
+      <div class="card">
+        <div class="card-title">🚨 Condutas máis frecuentes</div>
+        <table><thead><tr><th>Conducta</th><th>Nº</th></tr></thead><tbody>${tableRows(behavCounts)}</tbody></table>
+      </div>
+      <div class="card">
+        <div class="card-title">⚡ Disparadores máis comúns</div>
+        <table><thead><tr><th>Disparador</th><th>Nº</th></tr></thead><tbody>${tableRows(triggerCounts)}</tbody></table>
+      </div>
+      <div class="card" style="grid-column:1/-1">
+        <div class="card-title">🌟 Reforzadores utilizados</div>
+        <table><thead><tr><th>Reforzador</th><th>Veces</th></tr></thead><tbody>${tableRows(reinforcerCounts)}</tbody></table>
+      </div>
+    </div>
+  `;
+}
+
+// ── PATRÓNS ────────────────────────────────────────────────────────────────────
+function renderPatrons() {
+  const spaceCounts = {}, trigCounts = {}, behavCounts = {}, hourCounts = {};
+  incidents.forEach(i => {
+    i.space.forEach(s => spaceCounts[s]=(spaceCounts[s]||0)+1);
+    i.triggers.forEach(t => trigCounts[t]=(trigCounts[t]||0)+1);
+    i.behaviors.forEach(b => behavCounts[b]=(behavCounts[b]||0)+1);
+    if (i.time) {
+      const h = parseInt(i.time.split(':')[0]);
+      const slot = `${String(h).padStart(2,'0')}:00–${String(h+1).padStart(2,'0')}:00`;
+      hourCounts[slot]=(hourCounts[slot]||0)+1;
+    }
+  });
+
+  const barChart = (obj, color) => {
+    const entries = Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,8);
+    const mx = entries[0]?.[1]||1;
+    return entries.map(([k,v])=>`
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+          <span style="font-size:12px;color:var(--text2)">${k}</span>
+          <span style="font-size:12px;font-weight:600;color:${color};font-family:'JetBrains Mono',monospace">${v}</span>
+        </div>
+        <div style="height:5px;background:var(--surface3);border-radius:3px">
+          <div style="height:100%;width:${Math.round(v/mx*100)}%;background:${color};border-radius:3px"></div>
+        </div>
+      </div>
+    `).join('') || '<div class="text-xs">Sen datos</div>';
+  };
+
+  document.getElementById('patrons-content').innerHTML = incidents.length === 0 ?
+    '<div class="card"><div class="text-sm" style="text-align:center;padding:32px">Rexistra polo menos 5 episodios para ver patróns.</div></div>' :
+    `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-title" style="color:var(--accent)">🏫 Por espazo</div>
+        ${barChart(spaceCounts,'var(--accent)')}
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--accent5)">⚡ Por disparador</div>
+        ${barChart(trigCounts,'var(--accent5)')}
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--red)">🚨 Por conducta</div>
+        ${barChart(behavCounts,'var(--red)')}
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--accent4)">🕐 Por hora do día</div>
+        ${barChart(hourCounts,'var(--accent4)')}
+      </div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-title">🔍 Interpretación automática</div>
+      <div id="auto-interp"></div>
+    </div>
+  `;
+
+  const interp = [];
+  const total = incidents.length;
+  if (total >= 3) {
+    const top = Object.entries(spaceCounts).sort((a,b)=>b[1]-a[1])[0];
+    if (top && top[1]/total > 0.4) interp.push({type:'warning', msg:`🏫 O espazo <strong>${top[0]}</strong> concentra o ${Math.round(top[1]/total*100)}% dos episodios. Considerar máis estructura ou apoio nese lugar.`});
+    const topT = Object.entries(trigCounts).sort((a,b)=>b[1]-a[1])[0];
+    if (topT && topT[1] >= 2) interp.push({type:'warning', msg:`⚡ O disparador <strong>"${topT[0]}"</strong> aparece ${topT[1]} veces. Anticipar visualmente e proporcionar alternativas.`});
+    const topB = Object.entries(behavCounts).sort((a,b)=>b[1]-a[1])[0];
+    const behavList = Object.keys(behavCounts);
+    if (behavList.length === 1) interp.push({type:'info', msg:`🎯 Sempre aparece a mesma conducta (<strong>${behavList[0]}</strong>). Pode ser expresión dun desexo específico. Investigar función.`});
+    if (behavList.length >= 4) interp.push({type:'warning', msg:`⚠ Condutas variadas (${behavList.length} tipos). Posible regulación sensorial insuficiente ou alta ansiedade.`});
+    const highPct = incidents.filter(i=>i.intensity==='Alta').length/total;
+    if (highPct > 0.3) interp.push({type:'warning', msg:`🔴 ${Math.round(highPct*100)}% dos episodios son de alta intensidade. Revisar estratexias preventivas e nivel de apoio.`});
+    if (interp.length === 0) interp.push({type:'success', msg:`✅ Patrón estable. Continúa con este nivel de rexistro para detectar cambios a tempo.`});
+  } else {
+    interp.push({type:'info', msg:`ℹ Rexistra máis episodios (mínimo 5) para interpretacións fiables.`});
+  }
+
+  const ai = document.getElementById('auto-interp');
+  if (ai) ai.innerHTML = interp.map(a=>`<div class="alert ${a.type}">${a.msg}</div>`).join('');
+}
+
+// ── REFORZADORES ──────────────────────────────────────────────────────────────
+function renderReforzadores() {
+  const rData = [
+    { cat:'Sensoriais', name:'🎵 Música con auriculares', desc:'Escoller cancións que lle gusten; reduce hiperestimulación.', duration:'3–5 min' },
+    { cat:'Sensoriais', name:'🎨 Plastilina', desc:'Cores favoritas; xogo libre ou con pautas.', duration:'5–10 min' },
+    { cat:'Sensoriais', name:'⚽ Pelotas antiestrés', desc:'Excelentes para autorregulación sensorial.', duration:'5 min' },
+    { cat:'Sensoriais', name:'💡 Luces de cores', desc:'Proxector de cores para espazo de calma.', duration:'3–5 min' },
+    { cat:'Movemento', name:'🚶 Saír a camiñar', desc:'Volta pola aula/corredor con adulto; cambio de escenario.', duration:'5 min' },
+    { cat:'Movemento', name:'🛏 Saltar na colchoneta', desc:'Descarga de tensión; movemento estruturado.', duration:'3–5 min' },
+    { cat:'Movemento', name:'📬 Ser o recadeiro', desc:'Tarefa de responsabilidade; ir a secretaría, despacho...', duration:'3–5 min' },
+    { cat:'Sociais', name:'🖐 Chocar os cinco', desc:'Contacto físico positivo; celebración dun logro.', duration:'30 seg' },
+    { cat:'Sociais', name:'💬 Elogio verbal', desc:'Palabras específicas e sinceras; usar nome + acción.', duration:'30 seg' },
+    { cat:'Sociais', name:'🌟 Xogar co profe', desc:'Xogo estructurado ou libre que lle gusta. MÁXIMO reforzador.', duration:'5–10 min' },
+    { cat:'Tecnolóxicos', name:'📱 Vídeo curto', desc:'Vídeos estruturados (non YouTube aleatorio).', duration:'2–3 min' },
+    { cat:'Tecnolóxicos', name:'🖌 App debuxo/AstericsGrid', desc:'Aplicacións de creatividade; comunicación con AstericsGrid.', duration:'5 min' },
+    { cat:'Autonomía', name:'🎮 Elixir xogo', desc:'Ofrecerlle 2–3 opcións para escoller; poder de decisión.', duration:'1–2 min' },
+    { cat:'Autonomía', name:'🤝 Axudante aula', desc:'Tarefa de responsabilidade na aula; sentimento de utilidade.', duration:'3–5 min' },
+  ];
+
+  const reinforcerCounts = {};
+  incidents.forEach(i => i.reinforcer.forEach(r => {
+    if (r !== 'Ningún') reinforcerCounts[r] = (reinforcerCounts[r]||0)+1;
+  }));
+
+  const totalUses = Object.values(reinforcerCounts).reduce((a,b)=>a+b,0);
+  const maxUse = Math.max(...Object.values(reinforcerCounts), 1);
+
+  const catColors = { 'Sensoriais':'var(--accent)', 'Movemento':'var(--accent5)', 'Sociais':'var(--green)', 'Tecnolóxicos':'var(--accent4)', 'Autonomía':'var(--yellow)' };
+
+  const cats = [...new Set(rData.map(r=>r.cat))];
+
+  document.getElementById('reinforcer-content').innerHTML = cats.map(cat => `
+    <div style="margin-bottom:24px">
+      <div class="section-header" style="color:${catColors[cat]}">${cat}</div>
+      <div class="reinforcer-grid">
+        ${rData.filter(r=>r.cat===cat).map(r => {
+          const uses = reinforcerCounts[r.name.replace(/^[^\s]+ /,'')] || reinforcerCounts[r.name] || 0;
+          const eff = Math.round(uses/maxUse*100);
+          return `
+            <div class="reinforcer-card ${uses>0?'used':''}">
+              <div class="reinforcer-cat" style="color:${catColors[cat]}">${cat}</div>
+              <div class="reinforcer-name">${r.name}</div>
+              <div class="reinforcer-desc">${r.desc}</div>
+              <div style="font-size:11px;color:var(--text3);margin-top:6px">⏱ ${r.duration}</div>
+              <div class="reinforcer-stats">
+                <div class="rstat">
+                  <div class="rstat-val">${uses}</div>
+                  <div class="rstat-lbl">Usos</div>
+                </div>
+                <div class="rstat">
+                  <div class="rstat-val" style="color:${uses>0?'var(--green)':'var(--text3)'}">${uses>0?eff+'%':'—'}</div>
+                  <div class="rstat-lbl">Frecuencia</div>
+                </div>
+              </div>
+              ${uses > 0 ? `<div class="effectiveness-bar"><div class="effectiveness-fill" style="width:${eff}%"></div></div>` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+function loadConfig() {
+  document.getElementById('cfg-name').value = config.name || '';
+  document.getElementById('cfg-grade').value = config.grade || '';
+  document.getElementById('cfg-center').value = config.center || '';
+  document.getElementById('cfg-tutor').value = config.tutor || '';
+}
+
+function saveConfig() {
+  config = {
+    name: document.getElementById('cfg-name').value,
+    grade: document.getElementById('cfg-grade').value,
+    center: document.getElementById('cfg-center').value,
+    tutor: document.getElementById('cfg-tutor').value,
+  };
+  localStorage.setItem('sc_config', JSON.stringify(config));
+  toast('Configuración gardada');
+}
+
+function clearAllData() {
+  if (!confirm('¿Seguro que queres borrar TODOS os datos? Esta acción non se pode desfacer.')) return;
+  incidents = [];
+  save();
+  updateBadges();
+  toast('Todos os datos foron eliminados', 'error');
+}
+
+// ── EXPORT ────────────────────────────────────────────────────────────────────
+function exportJSON() {
+  const blob = new Blob([JSON.stringify({config, incidents}, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`sistema-conduta-${todayISO()}.json`; a.click();
+}
+
+function exportCSV() {
+  const headers = ['Data','Hora','Quen','Espazo','Actividade','Apoio','Disparadores','Condutas','Intensidade','Duración','Emoción','Resposta','Resultado','Reforzador','Notas'];
+  const rows = incidents.map(i => [
+    i.date, i.time, i.who,
+    i.space.join(';'), i.activity.join(';'), i.support.join(';'),
+    i.triggers.join(';'), i.behaviors.join(';'),
+    i.intensity, i.duration.join(';'), i.emotion.join(';'),
+    i.response.join(';'), i.result.join(';'), i.reinforcer.join(';'),
+    `"${(i.notes||'').replace(/"/g,'""')}"`
+  ]);
+  const csv = [headers, ...rows].map(r=>r.join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`sistema-conduta-${todayISO()}.csv`; a.click();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+initForm();
+updateBadges();
+renderDashboard();
+
+// Close modal on backdrop click
+document.getElementById('detail-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
